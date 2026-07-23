@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Hub — Grades 8–12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1F5;
+    --paper-line:#D7DEE7;
+    --ink:#16213E;
+    --ink-soft:#3D4A6B;
+    --yellow:#FFD23F;
+    --coral:#FF6B6B;
+    --teal:#06A77D;
+    --purple:#7C5CFC;
+    --white:#FFFFFF;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ruled paper texture */
+  .ruled{
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 38px,
+      var(--paper-line) 38px,
+      var(--paper-line) 39px
+    );
+  }
+  a{color:inherit;}
+  .mono{font-family:'Space Mono', monospace;}
+  .display{font-family:'Fraunces', serif;}
+
+  /* ---------- Layout shell ---------- */
+  .shell{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ---------- Binder tabs (signature element) ---------- */
+  .binder{
+    width:76px;
+    flex-shrink:0;
+    background:var(--ink);
+    position:sticky;
+    top:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top:24px;
+    gap:6px;
+    z-index:20;
+  }
+  .binder-logo{
+    color:var(--white);
+    font-size:11px;
+    letter-spacing:0.12em;
+    writing-mode:vertical-rl;
+    margin-bottom:28px;
+    opacity:0.7;
+  }
+  .tab{
+    width:56px;
+    height:88px;
+    border-radius:8px 0 0 8px;
+    margin-right:-2px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:transform .18s ease, width .18s ease;
+    position:relative;
+  }
+  .tab span{
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:0.04em;
+  }
+  .tab:hover{transform:translateX(-6px);}
+  .tab.active{width:64px; transform:translateX(-8px);}
+  .tab.active::after{
+    content:'';
+    position:absolute;
+    right:-3px; top:0; bottom:0;
+    width:8px;
+    background:var(--paper);
+  }
+
+  /* ---------- Main content ---------- */
+  main{flex:1; min-width:0;}
+
+  .hero{
+    padding:72px 48px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px; height:2px;
+    background:var(--coral);
+    display:inline-block;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 5.2vw, 4.4rem);
+    line-height:1.02;
+    margin:0 0 20px;
+    max-width:16ch;
+    font-weight:600;
+  }
+  .hero h1 em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--coral);
+    background:linear-gradient(transparent 62%, var(--yellow) 62%);
+    padding:0 2px;
+  }
+  .hero p.lede{
+    font-size:1.15rem;
+    color:var(--ink-soft);
+    max-width:52ch;
+    line-height:1.55;
+    margin-bottom:32px;
+  }
+  .hero-actions{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:'Space Mono',monospace;
+    font-size:14px;
+    font-weight:700;
+    padding:14px 24px;
+    border-radius:10px;
+    border:2px solid var(--ink);
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--ink); color:var(--white); box-shadow:4px 4px 0 var(--coral);}
+  .btn-primary:hover{box-shadow:6px 6px 0 var(--coral);}
+  .btn-ghost{background:transparent; color:var(--ink); box-shadow:4px 4px 0 var(--yellow);}
+  .btn-ghost:hover{box-shadow:6px 6px 0 var(--yellow);}
+
+  .margin-note{
+    position:absolute;
+    top:80px; right:60px;
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-size:15px;
+    color:var(--ink-soft);
+    max-width:180px;
+    transform:rotate(2deg);
+    border-top:1px dashed var(--ink-soft);
+    padding-top:8px;
+    display:none;
+  }
+  @media(min-width:960px){.margin-note{display:block;}}
+
+  /* ---------- Sections ---------- */
+  section{padding:0 48px 64px;}
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:28px;
+    padding-top:44px;
+    border-top:1px solid var(--paper-line);
+  }
+  .section-head .num{font-family:'Space Mono',monospace; font-size:13px; color:var(--ink-soft);}
+  .section-head h2{font-size:1.9rem; margin:0; font-weight:600;}
+
+  .grid3{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px;}
+  .card{
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:22px;
+    border:1px solid var(--paper-line);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(22,33,62,0.08);}
+  .card .tag{
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    padding:3px 8px;
+    border-radius:6px;
+    display:inline-block;
+    margin-bottom:12px;
+    font-weight:700;
+  }
+  .card h3{margin:0 0 8px; font-size:1.15rem;}
+  .card p{margin:0; color:var(--ink-soft); font-size:.92rem; line-height:1.5;}
+
+  /* Quiz widget - signature interactive moment */
+  .quiz{
+    background:var(--ink);
+    border-radius:20px;
+    padding:36px;
+    color:var(--white);
+    position:relative;
+    overflow:hidden;
+  }
+  .quiz::before{
+    content:'';
+    position:absolute; top:-40px; right:-40px;
+    width:160px; height:160px;
+    background:var(--purple);
+    border-radius:50%;
+    opacity:.25;
+    filter:blur(10px);
+  }
+  .quiz-label{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:var(--yellow);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .quiz h3{font-size:1.5rem; margin:0 0 24px; font-weight:600; max-width:32ch;}
+  .options{display:grid; gap:10px; max-width:480px;}
+  .opt{
+    background:rgba(255,255,255,.06);
+    border:1.5px solid rgba(255,255,255,.18);
+    color:var(--white);
+    padding:14px 16px;
+    border-radius:10px;
+    text-align:left;
+    font-family:'Inter',sans-serif;
+    font-size:.95rem;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .opt:hover{border-color:var(--yellow);}
+  .opt.correct{background:var(--teal); border-color:var(--teal);}
+  .opt.wrong{background:var(--coral); border-color:var(--coral);}
+  .quiz-feedback{
+    margin-top:16px;
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    color:var(--yellow);
+    min-height:18px;
+  }
+
+  .qa-list{display:flex; flex-direction:column; gap:2px; max-width:760px;}
+  .qa-item{
+    background:var(--white);
+    border:1px solid var(--paper-line);
+    border-radius:10px;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .qa-q{
+    padding:18px 20px;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:600;
+    font-size:.98rem;
+  }
+  .qa-q .plus{
+    font-family:'Space Mono',monospace;
+    color:var(--coral);
+    font-size:20px;
+    transition:transform .2s ease;
+  }
+  .qa-item.open .plus{transform:rotate(45deg);}
+  .qa-a{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .25s ease, padding .25s ease;
+    color:var(--ink-soft);
+    font-size:.92rem;
+    line-height:1.6;
+    padding:0 20px;
+  }
+  .qa-item.open .qa-a{max-height:200px; padding:0 20px 18px;}
+
+  footer{
+    padding:36px 48px 60px;
+    color:var(--ink-soft);
+    font-size:.85rem;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    font-family:'Space Mono',monospace;
+  }
+
+  @media(max-width:720px){
+    .binder{width:56px;}
+    .tab{width:44px; height:70px;}
+    .tab.active{width:50px;}
+    .binder-logo{display:none;}
+    section, .hero{padding-left:24px; padding-right:24px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+
+  :focus-visible{outline:3px solid var(--purple); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Binder tabs -->
+  <nav class="binder" aria-label="Subjects">
+    <div class="binder-logo">STUDY HUB</div>
+    <div class="tab active" style="background:var(--yellow)" data-subject="math"><span>MATH</span></div>
+    <div class="tab" style="background:var(--teal)" data-subject="science"><span>SCIENCE</span></div>
+    <div class="tab" style="background:var(--coral)" data-subject="english"><span>ENGLISH</span></div>
+    <div class="tab" style="background:var(--purple)" data-subject="history"><span>HISTORY</span></div>
+  </nav>
+
+  <main>
+    <div class="hero ruled">
+      <div class="eyebrow">for students in grades 8–12</div>
+      <h1>Everything you need to <em>study smarter</em>, in one binder.</h1>
+      <p class="lede">Notes organized by subject, quizzes that check your work instantly, and answers to the questions you're too tired to Google at 11pm.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#notes">Browse notes</a>
+        <a class="btn btn-ghost" href="#quiz">Try a quiz</a>
+      </div>
+      <div class="margin-note">psst — click a tab on the left to jump subjects</div>
+    </div>
+
+    <section id="notes">
+      <div class="section-head"><span class="num mono">01</span><h2>Study notes by subject</h2></div>
+      <div class="grid3">
+        <div class="card">
+          <span class="tag" style="background:#FFF3CC;color:#8A6D00">MATH · GR 8–10</span>
+          <h3>Linear Equations & Graphing</h3>
+          <p>Slope-intercept form, systems of equations, and how to read a graph without panicking.</p>
+        </div>
+        <div class="card">
+          <span class="tag" style="background:#D6F3EA;color:#036B4E">SCIENCE · GR 9–11</span>
+          <h3>Cell Biology Basics</h3>
+          <p>Organelles, mitosis vs meiosis, and diagrams you can actually redraw from memory.</p>
+        </div>
+        <div class="card">
+          <span class="tag" style="background:#FFE1E1;color:#B23A3A">ENGLISH · GR 10–12</span>
+          <h3>Essay Structure That Works</h3>
+          <p>Thesis statements, topic sentences, and transitions that don't sound like a robot wrote them.</p>
+        </div>
+        <div class="card">
+          <span class="tag" style="background:#EAE1FF;color:#5A3FC0">HISTORY · GR 11–12</span>
+          <h3>Causes of World War I</h3>
+          <p>Alliances, nationalism, and the assassination that lit the fuse — in plain language.</p>
+        </div>
+        <div class="card">
+          <span class="tag" style="background:#FFF3CC;color:#8A6D00">MATH · GR 11–12</span>
+          <h3>Intro to Derivatives</h3>
+          <p>What a derivative actually means, before the notation gets in the way.</p>
+        </div>
+        <div class="card">
+          <span class="tag" style="background:#D6F3EA;color:#036B4E">SCIENCE · GR 8–9</span>
+          <h3>The Periodic Table, Demystified</h3>
+          <p>Why elements are arranged the way they are, and how to predict reactivity fast.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <div class="section-head"><span class="num mono">02</span><h2>Quick check: practice quiz</h2></div>
+      <div class="quiz">
+        <div class="quiz-label">Math · Grade 9</div>
+        <h3>What's the slope of the line passing through (2, 3) and (6, 11)?</h3>
+        <div class="options" id="quizOptions">
+          <button class="opt" data-correct="false">1</button>
+          <button class="opt" data-correct="true">2</button>
+          <button class="opt" data-correct="false">4</button>
+          <button class="opt" data-correct="false">8</button>
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+      </div>
+    </section>
+
+    <section id="qa">
+      <div class="section-head"><span class="num mono">03</span><h2>Homework help & Q&A</h2></div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">How do I know when to use "affect" vs "effect"? <span class="plus">+</span></div>
+          <div class="qa-a">"Affect" is almost always a verb (to affect something = to change it). "Effect" is almost always a noun (the effect = the result). Quick test: if you can put "the" in front of it, it's probably "effect."</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">What's the difference between mitosis and meiosis? <span class="plus">+</span></div>
+          <div class="qa-a">Mitosis makes two identical cells for growth and repair. Meiosis makes four genetically different cells for reproduction, with half the chromosomes. Mitosis = copies. Meiosis = mixing.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">Why did the alliance system make WWI worse? <span class="plus">+</span></div>
+          <div class="qa-a">Because countries had promised to defend each other, one conflict (Austria-Hungary vs Serbia) pulled in Russia, Germany, France, and Britain within weeks. Small spark, big fire.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">How do I find the slope from two points? <span class="plus">+</span></div>
+          <div class="qa-a">Slope = (change in y) ÷ (change in x), or (y2 − y1) ÷ (x2 − x1). Pick which point is "1" and which is "2," then plug in — the order just has to stay consistent.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Study Hub — built for grades 8–12</span>
+      <span>Math · Science · English · History</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Binder tab switching (visual state; content wiring can expand per subject later)
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Quiz interaction
+  const opts = document.querySelectorAll('#quizOptions .opt');
+  const feedback = document.getElementById('quizFeedback');
+  let answered = false;
+  opts.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      if(answered) return;
+      answered = true;
+      const correct = opt.dataset.correct === 'true';
+      opts.forEach(o=>{
+        if(o.dataset.correct === 'true') o.classList.add('correct');
+        else if(o === opt) o.classList.add('wrong');
+      });
+      feedback.textContent = correct ? '✓ correct — nice work.' : '✗ not quite — the correct answer is highlighted.';
+    });
+  });
+
+  // Q&A accordion
+  document.querySelectorAll('.qa-item').forEach(item=>{
+    item.querySelector('.qa-q').addEventListener('click', ()=>{
+      item.classList.toggle('open');
+    });
+  });
+</script>
+
+</body>
+</html>
